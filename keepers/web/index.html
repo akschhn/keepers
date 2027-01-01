@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keepers</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1>Keepers</h1>
+      <span id="root" class="path"></span>
+      <button type="button" id="change-folder" class="quiet">Change folder</button>
+      <span id="progress" role="status"></span>
+      <button type="button" id="open-help" class="quiet">Shortcuts</button>
+      <button type="button" id="open-export" class="primary">Export albums</button>
+    </header>
+
+    <main id="main" hidden>
+      <nav id="folders" aria-label="Folders"></nav>
+      <section class="workspace" aria-label="Photos">
+        <div class="tools">
+          <div id="brushes" role="group" aria-label="Mark photos with"></div>
+          <button type="button" id="edit-albums" class="quiet">Edit albums</button>
+          <span class="space"></span>
+          <button type="button" id="undo" class="quiet">Undo</button>
+          <button type="button" id="skip-rest" class="quiet">Skip the rest</button>
+          <label
+            >Show
+            <select id="filter"></select
+          ></label>
+        </div>
+        <div class="tools">
+          <span id="summary"></span>
+          <span class="space"></span>
+          <label>Size <input type="range" id="size" min="110" max="400" value="190" /></label>
+        </div>
+        <div id="grid"></div>
+      </section>
+    </main>
+
+    <dialog id="folder-dialog" aria-labelledby="folder-title">
+      <form id="folder-form">
+        <h2 id="folder-title">Choose a folder of photos</h2>
+        <p>Photos can be in the folder itself or in subfolders, such as one for each day or event.</p>
+        <div class="field">
+          <input id="folder-path" aria-label="Folder path" placeholder="~/Pictures/Summer trip" spellcheck="false" />
+          <button type="button" id="browse">Browse</button>
+        </div>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" data-close class="quiet">Cancel</button>
+          <button class="primary">Open folder</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="albums-dialog" aria-labelledby="albums-title">
+      <form id="albums-form">
+        <h2 id="albums-title">Albums</h2>
+        <p>One for each person or purpose. A photo can be in several.</p>
+        <ol id="album-rows"></ol>
+        <button type="button" id="add-album" class="quiet">Add album</button>
+        <p class="error" role="alert"></p>
+        <div class="actions">
+          <button type="button" data-close class="quiet">Cancel</button>
+          <button class="primary">Save albums</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <h2 id="export-title">Export albums</h2>
+      <p>Each album is copied to its own folder in <span id="export-path" class="path"></span></p>
+      <table id="export-table"></table>
+      <p id="export-note"></p>
+      <p id="export-result" role="status"></p>
+      <div class="actions">
+        <button type="button" data-close class="quiet">Close</button>
+        <button type="button" id="show-export">Show folder</button>
+        <button type="button" id="export" class="primary">Copy photos</button>
+      </div>
+    </dialog>
+
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title">Shortcuts</h2>
+      <dl>
+        <div>
+          <dt>Click or drag</dt>
+          <dd>Mark photos with the selected album. Click again to remove the mark.</dd>
+        </div>
+        <div>
+          <dt><kbd>Shift</kbd> click</dt>
+          <dd>Mark every photo since the last click</dd>
+        </div>
+        <div>
+          <dt><kbd>1</kbd> to <kbd>6</kbd></dt>
+          <dd>Select an album</dd>
+        </div>
+        <div>
+          <dt><kbd>A</kbd> <kbd>X</kbd> <kbd>C</kbd></dt>
+          <dd>Select All, Skip or Clear</dd>
+        </div>
+        <div>
+          <dt>Arrow keys, <kbd>Enter</kbd></dt>
+          <dd>Move between photos, mark a photo</dd>
+        </div>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Open the large view. The same keys mark the photo there.</dd>
+        </div>
+        <div>
+          <dt><kbd>Z</kbd></dt>
+          <dd>Undo</dd>
+        </div>
+      </dl>
+      <div class="actions"><button type="button" data-close class="primary">Done</button></div>
+    </dialog>
+
+    <dialog id="large" aria-label="Large view" autofocus>
+      <div class="large-bar">
+        <span id="large-name"></span>
+        <label><input type="checkbox" id="advance" checked /> Go to the next photo after marking</label>
+        <button type="button" data-close class="quiet">Back to grid</button>
+      </div>
+      <div class="stage"><img id="large-photo" alt="" /></div>
+      <div class="large-bar">
+        <button type="button" id="previous" class="quiet">Previous</button>
+        <div id="large-brushes" role="group" aria-label="Mark this photo"></div>
+        <button type="button" id="next" class="quiet">Next</button>
+      </div>
+    </dialog>
+
+    <p id="message" role="status" hidden></p>
+    <script src="app.js"></script>
+  </body>
+</html>

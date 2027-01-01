@@ -1,0 +1,5 @@
+# Marks, previews and exported photos are personal. Never commit them.
+data/
+
+__pycache__/
+.DS_Store

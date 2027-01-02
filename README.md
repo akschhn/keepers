@@ -27,11 +27,12 @@ the folder itself or in subfolders, such as one for each day.
 
 Select an album, then click photos or drag across them. Click again to remove the mark. **Skip** is for photos that
 nobody needs, so you can see what is left to decide. **Skip the rest** skips every undecided photo on screen.
+To see what is in an album, click its name in the list on the left.
 
 | Key                 | Action                                                  |
 | ------------------- | ------------------------------------------------------- |
 | `1` to `6`          | Select an album                                         |
-| `A`, `X`, `C`       | Select All, Skip or Clear                               |
+| `A`, `X`, `C`       | Select All (Both with two albums), Skip or Clear        |
 | `Shift` click       | Mark every photo since the last click                   |
 | Arrow keys, `Enter` | Move between photos, mark a photo                       |
 | `Space`             | Open the large view, where the same keys mark the photo |

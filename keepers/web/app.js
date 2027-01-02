@@ -56,6 +56,8 @@
   const isIn = id => photo => photo.mark !== null && photo.mark.includes(id);
   const albumIds = () => library.albums.map(album => album.id);
 
+  const isInEvery = photo => isKept(photo) && photo.mark.length === library.albums.length;
+
   function brushes() {
     const albums = library.albums.map(({ id, name }, index) => ({
       key: String(index + 1),
@@ -70,8 +72,8 @@
     }));
     const all = {
       key: 'A',
-      name: 'All',
-      isOn: photo => isKept(photo) && photo.mark.length === library.albums.length,
+      name: library.albums.length === 2 ? 'Both' : 'All',
+      isOn: isInEvery,
       add: albumIds,
       remove: () => null,
     };
@@ -190,10 +192,27 @@
 
   // Folders, brushes and counts
 
+  // The albums, and the photos that are in all of them, as [filter, name] pairs.
+  function albumFilters() {
+    const albums = library.albums.map(({ id, name }) => [`album-${id}`, name]);
+    return albums.length > 1 ? [...albums, ['every', albums.length === 2 ? 'Both' : 'All albums']] : albums;
+  }
+  const showsAlbum = () => view.folder === KEPT && albumFilters().some(([value]) => value === view.filter);
+
+  function albumButton([filter, name]) {
+    const current = view.folder === KEPT && view.filter === filter;
+    const count = library.photos.filter(filterFor(filter)).length;
+    return button(
+      { className: 'folder', aria: { current }, onclick: () => showFolder(KEPT, filter) },
+      name,
+      element('small', {}, plural(count, 'photo')),
+    );
+  }
+
   function folderButton(folder, title, detail, progress = null) {
     const meter = element('span', { className: 'meter' }, element('i', { style: { width: `${100 * progress}%` } }));
     return button(
-      { className: 'folder', aria: { current: view.folder === folder }, onclick: () => showFolder(folder) },
+      { className: 'folder', aria: { current: view.folder === folder && !showsAlbum() }, onclick: () => showFolder(folder) },
       title,
       element('small', {}, detail),
       progress === null ? null : meter,
@@ -208,7 +227,11 @@
       const detail = `${decided} of ${photos.length} decided, ${photos.filter(isKept).length} kept`;
       return folderButton(name, folderTitle(name), detail, decided / photos.length);
     });
-    $('folders').replaceChildren(folderButton(KEPT, 'All kept photos', plural(kept, 'photo')), ...folders);
+    $('folders').replaceChildren(
+      folderButton(KEPT, 'All kept photos', plural(kept, 'photo')),
+      ...albumFilters().map(albumButton),
+      ...folders,
+    );
   }
 
   function brushButton(brush, pressed, count, onclick) {
@@ -247,7 +270,7 @@
     renderBrushes();
   }
 
-  const FILTERS = { all: () => true, undecided: isUndecided, kept: isKept, skipped: isSkipped };
+  const FILTERS = { all: () => true, undecided: isUndecided, kept: isKept, skipped: isSkipped, every: isInEvery };
   const filterFor = value => FILTERS[value] || isIn(value.replace('album-', ''));
 
   function renderFilter() {
@@ -256,7 +279,7 @@
       ['undecided', 'Undecided'],
       ['kept', 'Kept'],
       ['skipped', 'Skipped'],
-      ...library.albums.map(({ id, name }) => [`album-${id}`, name]),
+      ...albumFilters(),
     ];
     if (!options.some(([value]) => value === view.filter)) view.filter = 'all';
     $('filter').replaceChildren(...options.map(([value, label]) => element('option', { value }, label)));
@@ -323,8 +346,9 @@
     renderCounts();
   }
 
-  function showFolder(folder) {
+  function showFolder(folder, filter = showsAlbum() ? 'all' : view.filter) {
     view.folder = folder;
+    view.filter = $('filter').value = filter;
     if (folder === KEPT) request('/api/first', { folder: '' });
     else request('/api/first', { folder: folder ? `${folder}/` : '' });
     render();
@@ -406,6 +430,9 @@
     $('large-name').textContent = `${photo.path} (${view.large + 1} of ${view.photos.length})`;
     $('previous').disabled = view.large === 0;
     $('next').disabled = view.large === view.photos.length - 1;
+    const labels = labelsFor(photo);
+    const undecided = element('span', { className: 'undecided' }, 'Not marked yet');
+    $('large-labels').replaceChildren(...(labels.length ? labels : [undecided]));
     $('large-brushes').replaceChildren(
       ...brushes().map(brush => brushButton(brush, brush.isOn(photo), null, () => markLarge(brush))),
     );
@@ -447,6 +474,7 @@
       showError($('folder-form'), null);
       $('folder-dialog').close();
       view.folder = null;
+      view.filter = 'all';
       await load();
     } catch (error) {
       showError($('folder-form'), error);

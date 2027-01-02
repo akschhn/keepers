@@ -258,6 +258,8 @@ kbd {
   overflow: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), 100%), 1fr));
+  /* Without this, rows in a large folder shrink to fit the window, because tiles hide their overflow. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 6px;
   padding: 2px 16px 24px;
@@ -470,6 +472,41 @@ dd {
 #large-photo.zoomed {
   transform: scale(2.5);
   cursor: zoom-out;
+}
+/* What the photo is marked as, in the same colours as the labels in the grid. */
+#large-labels {
+  display: flex;
+  gap: 2px;
+}
+#large-labels span {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#large-labels .skip {
+  background: var(--raised);
+}
+#large-labels .undecided {
+  color: var(--soft);
+  font-weight: 400;
+}
+/* Here a button is coloured only if it applies to the photo. */
+#large-brushes .brush[aria-pressed='false'] {
+  background: var(--raised);
+  color: var(--ink);
+}
+#large-brushes .brush[aria-pressed='true']::before,
+#large-labels [class^='album-']::before {
+  content: '✓';
+}
+#large-labels [class^='album-']::before {
+  margin-right: 8px;
 }
 #message {
   position: fixed;
